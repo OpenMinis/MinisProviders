@@ -1,6 +1,6 @@
-# Linux on this iPhone
+# MicroTerm for Minis (unofficial)
 
-**Type:** computer provider · **`static id`:** `io.github.linux-on-iphone` · **Maintained at:** https://github.com/xwl2256-commits/linux-on-iphone
+**Type:** computer provider · **`static id`:** `io.github.xwl2256-commits.microterm-for-minis` · **Maintained at:** https://github.com/xwl2256-commits/microterm-for-minis
 
 ## What it shows
 
@@ -24,7 +24,7 @@ The emulator binaries, guest root file system, third-party license texts, change
 1. In a compatible iOS build of Minis, open **Settings → Computers → + → Add a Custom Computer Provider** and import:
 
    ```text
-   https://raw.githubusercontent.com/xwl2256-commits/linux-on-iphone/main/provider.js
+   https://raw.githubusercontent.com/xwl2256-commits/microterm-for-minis/main/provider.js
    ```
 
 2. Add a computer that uses it. **Turn on Phone Network for that computer before the first command**. It is off by default, and first setup installs bash and curl through it.
