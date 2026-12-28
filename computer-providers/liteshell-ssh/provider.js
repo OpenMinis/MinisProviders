@@ -2447,6 +2447,117 @@ result.push(f.text);
 return result;
 }
 
+// ==== src/commands/help.js ====
+const COMMAND_HELP=Object.assign(Object.create(null),{
+jq:
+'Usage: jq [-r|-c|-e|-s|-n|-S] [--arg k v] [--argjson k json] <filter> [file...]\n'+
+'Syntax: .a.b .[] .[i:j] .. | , // ? and/or/not == != < > + - * / % [..] {..} if..then..elif..else..end\n'+
+'        <expr> as $v | <body>, "\\(.expr)", try <e> catch <h>, @csv @tsv @uri @base64 @base64d @json @text\n'+
+'Funcs: empty not type length keys keys_unsorted values select map has in contains startswith endswith\n'+
+'       ltrimstr rtrimstr test sub gsub split join sort sort_by reverse unique unique_by group_by flatten\n'+
+'       add min max min_by max_by any all range del to_entries from_entries with_entries tojson fromjson\n'+
+'       tostring tonumber ascii_downcase ascii_upcase floor ceil round error\n'+
+'Not supported: def, reduce/foreach, |= update, -f, -R (use `js -e` for complex JSON transforms).',
+sed:
+'Usage: sed [-n] [-E|-r] [-i] [-e <script>] [<script>] [file...]\n'+
+'Addresses: N, $, /re/, a1,a2, !  Commands: s/pat/rep/[gipI], y/a/b/, p, d, q, =, a, i, c\n'+
+'Not supported: -f, hold space (h/H/g/G/x), multiline (N/P/D), branches (:a/b/t) (use `js -e` for complex edits).',
+awk:
+'Usage: awk [-F <sep>] [-v k=v] <program> [file...]\n'+
+'Rules: BEGIN, END, /re/, expr  Vars: FS OFS RS ORS NR FNR NF $0..$NF\n'+
+'Stmts: print, printf, if (cond), for (k in arr), var/arr = += -= *= /= ++ --\n'+
+'Funcs: length tolower toupper int index substr sprintf sub gsub\n'+
+'Not supported: else, while, C-for, split(), match(), getline, -f (use `js -e` for complex data processing).',
+rg:
+'Usage: rg [-i|-S|-F|-w|-v|-n|-N|-l|-c|-o|-q|-H|-h] [-e pat] [-g glob] [-m N] [-A|-B|-C N] [--hidden] [--no-ignore] [--files] [--json] <pattern> [path...]\n'+
+'Notes: recursive by default; skips .git/node_modules/hidden unless flags set. On SSH edition, /remote/* runs remotely.',
+grep:
+'Usage: grep [-i|-F|-E|-w|-v|-n|-l|-c|-o|-q|-r|-R|-H|-h] [-e pat] [-m N] [-A|-B|-C N] <pattern> [file...]\n'+
+'Not supported: -f <file>, -z. Use `rg` for recursive code search.',
+find:
+'Usage: find [path...] [-mindepth N] [-maxdepth N] [!] [-name|-iname|-path|-ipath pat] [-type f|d] [-empty] [-size spec] [-print|-print0] [-exec cmd {} ;]\n'+
+'Not supported: -o/-or, ( ), -mtime, -delete, -regex. Skips /remote when searching from /.',
+curl:
+'Usage: curl [-X method] [-H "K: V"] [-d|--data-raw|--data-binary|--data-urlencode data|@file] [-u user:pass] [-A ua] [-o file|-O] [-D hdrfile] [-w fmt] [-m sec] [-G|-I|-i|-s|-S|-f|-L] <url>\n'+
+'Not supported: -F (multipart), -b/-c (cookies), --proxy. Only http:// and https:// URLs are allowed.',
+js:
+'Usage: js [-e <code> | -p <expr> | -v | <file>] [args...]  (alias: node)\n'+
+'Globals: stdin, stdinBytes, args, env, cwd, console, print, fs (async readFile/writeFile/readdir/stat/exists/mkdir/rm/resolve), fetch, sleep, process\n'+
+'Not supported: require(), import, Node stdlib. Use for complex JSON/CSV/regex/math instead of python3.',
+node:
+'Usage: node [-e <code> | -p <expr> | -v | <file>] [args...]  (alias for `js`, runs natively in JSCore)\n'+
+'Run `js --help` for injected globals (stdin, async fs, fetch). No require()/import/Node stdlib.',
+ls:'Usage: ls [-l|-a|-A|-h|-R|-r|-S|-t|-d|-1] [path...]',
+cat:'Usage: cat [-n|-b|-s] [file...]',
+head:'Usage: head [-n N|-c N|-q|-N] [file...]',
+tail:'Usage: tail [-n [+|-]N|-c [+|-]N|-q|-N] [file...]',
+mkdir:'Usage: mkdir [-p] <dir...>',
+rm:'Usage: rm [-r|-R|-f|-d] <path...>',
+rmdir:'Usage: rmdir <empty-dir...>',
+cp:'Usage: cp [-r|-R|-a] <src...> <dst>',
+mv:'Usage: mv <src...> <dst>',
+touch:'Usage: touch <file...>',
+stat:'Usage: stat [-c <format>] <path...>',
+tee:'Usage: tee [-a] [file...]',
+mktemp:'Usage: mktemp [-d] [-p dir] [templateXXX]',
+du:'Usage: du [-s] [-h] [path...]',
+df:'Usage: df [-h]',
+wc:'Usage: wc [-l|-w|-c|-m] [file...]',
+sort:'Usage: sort [-r|-n|-u|-f] [-k col] [-t delim] [file...]\nNot supported: -h, -V, compound keys (-k 1,2n).',
+uniq:'Usage: uniq [-c|-d|-u|-i] [file]',
+cut:'Usage: cut [-d delim] [-f list | -c list | -b list] [file...]\nNot supported: -s, --complement.',
+tr:'Usage: tr [-d|-s|-c|-C] <set1> [set2]\nSupports a-z ranges and [:lower:][:upper:][:digit:][:alnum:][:alpha:][:space:][:blank:].',
+diff:'Usage: diff [-u|-q|-i|-w|-b] <file1> <file2>',
+xargs:'Usage: xargs [-n N] [-I str] [-0] [-d delim] [-r] [cmd [args...]]',
+base64:'Usage: base64 [-d|-D] [-w cols] [file]',
+sha256sum:'Usage: sha256sum [file...]',
+date:'Usage: date [-u] [-I] [-d <date|@epoch>] [+format]',
+sleep:'Usage: sleep <seconds>[s|m|h|d]...',
+seq:'Usage: seq [-s sep] [first [step]] last',
+paste:'Usage: paste [-d delim] [-s] [file...]',
+nl:'Usage: nl [file]',
+rev:'Usage: rev [file]',
+dirname:'Usage: dirname <path...>',
+basename:'Usage: basename <path> [suffix]',
+realpath:'Usage: realpath <path...>',
+env:'Usage: env [VAR=VAL ...] [cmd [args...]]',
+printenv:'Usage: printenv [VAR...]',
+ssh:
+'Usage: ssh [-q] [-n] [-T] [-t] [--] <command...>\n'+
+'Runs <command> on the configured Minis SSH computer (supports fish/zsh/bash/tcsh login shells).',
+scp:
+'Usage: scp [-r] [-q] [-p] [--] <src...> <dst>\n'+
+'Use remote:<path> or /remote/<path> for the configured SSH computer (honors sshRoot & sshReadOnly).',
+});
+const INTERCEPT_HELP_CMDS=new Set([
+'jq','sed','awk','rg','grep','egrep','fgrep','find','curl','js','node',
+'ls','cat','head','tail','mkdir','rm','rmdir','cp','mv','touch','stat',
+'tee','mktemp','du','df','wc','sort','uniq','cut','tr','diff','base64',
+'sha256sum','date','sleep','seq','paste','nl','rev','dirname','basename','realpath',
+]);
+function getCommandHelp(name){
+const key=name==='egrep'||name==='fgrep'?'grep':name;
+return Object.prototype.hasOwnProperty.call(COMMAND_HELP,key)?COMMAND_HELP[key]:null;
+}
+function badOpt(io,cmd,opt,code=1,suggestJs=false){
+io.stderr.writeText(`${cmd}: unsupported option '${opt}' (run '${cmd} --help'${suggestJs?" or use 'js -e'":''})\n`);
+return code;
+}
+function shouldShowCommandHelp(name,args){
+if(!args||!args.length)return false;
+if(INTERCEPT_HELP_CMDS.has(name)){
+for(const a of args){
+if(a==='--')break;
+if(a==='--help')return true;
+}
+return false;
+}
+if(name==='xargs'||name==='env'){
+return args[0]==='--help';
+}
+return false;
+}
+
 // ==== src/shell/eval.js ====
 const MAX_RECURSION_DEPTH=64;
 const MISSING_CMD_HINTS={
@@ -2959,13 +3070,23 @@ state.positionalArgs=prevArgs;
 }
 }
 else if(Object.prototype.hasOwnProperty.call(state.builtins,binBase)&&(!cmdName.includes('/')||cmdName.startsWith('/bin/')||cmdName.startsWith('/usr/bin/'))){
+if(shouldShowCommandHelp(binBase,cmdArgs)){
+cmdIo.stdout.writeText(getCommandHelp(binBase)+'\n');
+code=0;
+}else{
 code=await state.builtins[binBase](cmdArgs,state,cmdIo);
+}
 }
 else if(phoneSet.has(phoneBase)&&(!cmdName.includes('/')||cmdName.startsWith('/phone/bin/'))){
 code=await runPhoneCommand(phoneBase,cmdArgs,state,cmdIo);
 }
 else if(Object.prototype.hasOwnProperty.call(state.commands,binBase)&&(!cmdName.includes('/')||cmdName.startsWith('/bin/')||cmdName.startsWith('/usr/bin/'))){
+if(shouldShowCommandHelp(binBase,cmdArgs)){
+cmdIo.stdout.writeText(getCommandHelp(binBase)+'\n');
+code=0;
+}else{
 code=await state.commands[binBase](cmdArgs,state,cmdIo);
+}
 }
 else if(cmdName.includes('/')){
 const scriptPath=normalizePath(cmdName,state.cwd,state.home);
@@ -3548,11 +3669,28 @@ async bash(args,state,io){
 return await this.sh(args,state,io);
 },
 async help(args,state,io){
+if(args.length){
+let code=0;
+for(const name of args){
+const doc=getCommandHelp(name);
+if(doc){
+io.stdout.writeText(doc+'\n');
+}else if(Object.prototype.hasOwnProperty.call(state.builtins,name)||Object.prototype.hasOwnProperty.call(state.commands,name)){
+io.stdout.writeText(`${name}: built-in LiteShell command (run 'help' for full command list)\n`);
+}else if(state.getPhoneCommandSet().has(name)){
+io.stdout.writeText(`${name}: Minis phone command (run '${name} --help')\n`);
+}else{
+io.stderr.writeText(`help: no help topics match '${name}'\n`);
+code=1;
+}
+}
+return code;
+}
 const built=Object.keys(state.builtins).sort().join(' ');
 const cmds=Object.keys(state.commands).sort().join(' ');
 const phone=Array.from(state.getPhoneCommandSet()).sort().join(' ');
 io.stdout.writeText(
-`LiteShell (io.github.kosette.liteshell) — Pure-JSCore Lightweight Shell\n`+
+`LiteShell — Pure-JSCore Lightweight Shell (run 'help <cmd>' or '<cmd> --help' for exact flags/syntax)\n`+
 `Builtins: ${built}\n`+
 `Commands: ${cmds}\n`+
 (phone?`Phone:    ${phone}\n`:'')
@@ -3590,6 +3728,7 @@ const targets=[];
 let endOpts=false;
 for(const a of args){
 if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a.startsWith('--'))return badOpt(io,'ls',a);
 if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='l')long=true;
@@ -3602,6 +3741,7 @@ else if(c==='S')sortSize=true;
 else if(c==='t')sortTime=true;
 else if(c==='d')dirOnly=true;
 else if(c==='1'){}
+else return badOpt(io,'ls','-'+c);
 }
 }else{
 targets.push(a);
@@ -4104,8 +4244,10 @@ while(i<args.length&&args[i]!==';'&&args[i]!=='+')cmdParts.push(args[i++]);
 i++;
 execCmd=cmdParts;
 canPushdown=false;
+}else if(a==='-a'||a==='-and'){
+continue;
 }else{
-canPushdown=false;
+return badOpt(io,'find',a);
 }
 }
 let code=0;
@@ -4368,6 +4510,7 @@ let jsonOut=false,forceFilename=false,noFilename=false;
 let afterCtx=0,beforeCtx=0,maxCount=Infinity;
 const patterns=[],globs=[],targets=[];
 let endOpts=false;
+const cmdName=isRg?'rg':'grep';
 for(let i=0;i<args.length;i++){
 const a=args[i];
 if(!endOpts&&a==='--'){endOpts=true;continue;}
@@ -4389,11 +4532,15 @@ else if(a==='--no-ignore')noIgnore=true;
 else if(a==='--json')jsonOut=true;
 else if(a==='--with-filename')forceFilename=true;
 else if(a==='--no-filename')noFilename=true;
+else if(a==='--no-heading'||a.startsWith('--color=')){}
+else if(a==='--color'){i++;}
 else if(a==='--glob')globs.push(args[++i]||'');
 else if(a.startsWith('--glob='))globs.push(a.slice(7));
 else if(a==='--max-count')maxCount=parseInt(args[++i]||'0',10)||Infinity;
 else if(a.startsWith('--max-count='))maxCount=parseInt(a.slice(12),10)||Infinity;
 else if(a==='--regexp')patterns.push(args[++i]||'');
+else if(a.startsWith('--regexp='))patterns.push(a.slice(9));
+else return badOpt(io,cmdName,a,2);
 continue;
 }
 if(!endOpts&&a.startsWith('-')&&a.length>1){
@@ -4421,6 +4568,7 @@ else if(c==='m'){maxCount=parseInt(rest.slice(k+1)||args[++i]||'0',10)||Infinity
 else if(c==='A'){afterCtx=parseInt(rest.slice(k+1)||args[++i]||'0',10)||0;break;}
 else if(c==='B'){beforeCtx=parseInt(rest.slice(k+1)||args[++i]||'0',10)||0;break;}
 else if(c==='C'){const n=parseInt(rest.slice(k+1)||args[++i]||'0',10)||0;afterCtx=n;beforeCtx=n;break;}
+else return badOpt(io,cmdName,'-'+c,2);
 }
 }else{
 if(!filesMode&&!patterns.length)patterns.push(a);
@@ -4702,7 +4850,7 @@ const text=script.slice(i,end);
 i=end+1;
 cmds.push({a1,a2,negate,op,text,active:false});
 }else{
-throw new Error(`sed: unsupported command '${op}'`);
+throw new Error(`sed: unsupported command '${op}' (run 'sed --help' or use 'js -e')`);
 }
 }
 return cmds;
@@ -5085,15 +5233,18 @@ async fgrep(args,state,io){
 return await runSearch({isRg:false,defaultFixed:true},args,state,io);
 },
 async sed(args,state,io){
-let quiet=false,inPlace=false;
+let quiet=false,inPlace=false,endOpts=false;
 const scripts=[],files=[];
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-n'||a==='--quiet')quiet=true;
-else if(a==='-E'||a==='-r'){}
-else if(a==='-i'||a.startsWith('-i'))inPlace=true;
-else if(a==='-e')scripts.push(args[++i]||'');
-else if(!a.startsWith('-')){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&(a==='-n'||a==='--quiet'||a==='--silent'))quiet=true;
+else if(!endOpts&&(a==='-E'||a==='-r'||a==='--regexp-extended')){}
+else if(!endOpts&&(a==='-i'||a.startsWith('-i')))inPlace=true;
+else if(!endOpts&&a==='-e')scripts.push(args[++i]||'');
+else if(!endOpts&&a.startsWith('-e'))scripts.push(a.slice(2));
+else if(!endOpts&&a.startsWith('-')&&a.length>1)return badOpt(io,'sed',a,1,true);
+else{
 if(!scripts.length)scripts.push(a);
 else files.push(a);
 }
@@ -5196,19 +5347,21 @@ io.stdout.writeText(res);
 return 0;
 },
 async awk(args,state,io){
-let fs=' ';
+let fs=' ',endOpts=false;
 const initVars=Object.create(null);
 let prog=null;
 const files=[];
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-F')fs=args[++i]??' ';
-else if(a.startsWith('-F'))fs=a.slice(2);
-else if(a==='-v'){
-const kv=args[++i]||'';
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a==='-F')fs=args[++i]??' ';
+else if(!endOpts&&a.startsWith('-F'))fs=a.slice(2);
+else if(!endOpts&&(a==='-v'||a.startsWith('-v'))){
+const kv=a.length>2?a.slice(2):(args[++i]||'');
 const eq=kv.indexOf('=');
 if(eq>0)initVars[kv.slice(0,eq)]=kv.slice(eq+1);
-}else if(!a.startsWith('-')){
+}else if(!endOpts&&a.startsWith('-')&&a.length>1)return badOpt(io,'awk',a,1,true);
+else{
 if(prog===null)prog=a;
 else files.push(a);
 }
@@ -5267,15 +5420,18 @@ return 1;
 }
 },
 async wc(args,state,io){
-let showL=false,showW=false,showC=false,showM=false;
+let showL=false,showW=false,showC=false,showM=false,endOpts=false;
 const files=[];
 for(const a of args){
-if(a.startsWith('-')&&a.length>1){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a.startsWith('--'))return badOpt(io,'wc',a);
+if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='l')showL=true;
 else if(c==='w')showW=true;
 else if(c==='c')showC=true;
 else if(c==='m')showM=true;
+else return badOpt(io,'wc','-'+c);
 }
 }else files.push(a);
 }
@@ -5306,21 +5462,28 @@ if(files.length>1)io.stdout.writeText(fmtRow(totL,totW,totC,totM,'total'));
 return code;
 },
 async sort(args,state,io){
-let reverse=false,numeric=false,unique=false,ignoreCase=false;
+let reverse=false,numeric=false,unique=false,ignoreCase=false,endOpts=false;
 let keyIdx=null,delim=null;
 const files=[];
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-k')keyIdx=parseInt(args[++i]||'1',10);
-else if(a.startsWith('-k'))keyIdx=parseInt(a.slice(2),10);
-else if(a==='-t')delim=args[++i]||'\t';
-else if(a.startsWith('-t'))delim=a.slice(2);
-else if(a.startsWith('-')&&a.length>1){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a==='-k')keyIdx=parseInt(args[++i]||'1',10);
+else if(!endOpts&&a.startsWith('-k'))keyIdx=parseInt(a.slice(2),10);
+else if(!endOpts&&a==='-t')delim=args[++i]||'\t';
+else if(!endOpts&&a.startsWith('-t'))delim=a.slice(2);
+else if(!endOpts&&a==='--reverse')reverse=true;
+else if(!endOpts&&a==='--numeric-sort')numeric=true;
+else if(!endOpts&&a==='--unique')unique=true;
+else if(!endOpts&&a==='--ignore-case')ignoreCase=true;
+else if(!endOpts&&a.startsWith('--'))return badOpt(io,'sort',a);
+else if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='r')reverse=true;
 else if(c==='n')numeric=true;
 else if(c==='u')unique=true;
 else if(c==='f')ignoreCase=true;
+else return badOpt(io,'sort','-'+c);
 }
 }else files.push(a);
 }
@@ -5360,15 +5523,18 @@ if(lines.length)io.stdout.writeText(lines.join('\n')+'\n');
 return 0;
 },
 async uniq(args,state,io){
-let count=false,dupOnly=false,uniqOnly=false,ignoreCase=false;
+let count=false,dupOnly=false,uniqOnly=false,ignoreCase=false,endOpts=false;
 const files=[];
 for(const a of args){
-if(a.startsWith('-')&&a.length>1){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a.startsWith('--'))return badOpt(io,'uniq',a);
+if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='c')count=true;
 else if(c==='d')dupOnly=true;
 else if(c==='u')uniqOnly=true;
 else if(c==='i')ignoreCase=true;
+else return badOpt(io,'uniq','-'+c);
 }
 }else files.push(a);
 }
@@ -5393,17 +5559,19 @@ if(out.length)io.stdout.writeText(out.join('\n')+'\n');
 return 0;
 },
 async cut(args,state,io){
-let delim='\t',fieldSpec=null,charSpec=null;
+let delim='\t',fieldSpec=null,charSpec=null,endOpts=false;
 const files=[];
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-d')delim=args[++i]??'\t';
-else if(a.startsWith('-d'))delim=a.slice(2);
-else if(a==='-f')fieldSpec=args[++i]||'';
-else if(a.startsWith('-f'))fieldSpec=a.slice(2);
-else if(a==='-c'||a==='-b')charSpec=args[++i]||'';
-else if(a.startsWith('-c')||a.startsWith('-b'))charSpec=a.slice(2);
-else if(!a.startsWith('-'))files.push(a);
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a==='-d')delim=args[++i]??'\t';
+else if(!endOpts&&a.startsWith('-d'))delim=a.slice(2);
+else if(!endOpts&&a==='-f')fieldSpec=args[++i]||'';
+else if(!endOpts&&a.startsWith('-f'))fieldSpec=a.slice(2);
+else if(!endOpts&&(a==='-c'||a==='-b'))charSpec=args[++i]||'';
+else if(!endOpts&&(a.startsWith('-c')||a.startsWith('-b')))charSpec=a.slice(2);
+else if(!endOpts&&a.startsWith('-')&&a.length>1)return badOpt(io,'cut',a);
+else files.push(a);
 }
 const parseRanges=(spec)=>spec.split(',').map(part=>{
 if(part.includes('-')){
@@ -5442,14 +5610,17 @@ io.stdout.writeText(picked.join(delim)+'\n');
 return 0;
 },
 async tr(args,state,io){
-let del=false,squeeze=false,complement=false;
+let del=false,squeeze=false,complement=false,endOpts=false;
 const sets=[];
 for(const a of args){
-if(a.startsWith('-')&&a.length>1){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a.startsWith('--'))return badOpt(io,'tr',a);
+if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='d')del=true;
 else if(c==='s')squeeze=true;
 else if(c==='c'||c==='C')complement=true;
+else return badOpt(io,'tr','-'+c);
 }
 }else sets.push(a);
 }
@@ -5480,15 +5651,18 @@ io.stdout.writeText(out);
 return 0;
 },
 async diff(args,state,io){
-let unified=false,brief=false,ignoreCase=false,ignoreSpace=false;
+let unified=false,brief=false,ignoreCase=false,ignoreSpace=false,endOpts=false;
 const files=[];
 for(const a of args){
-if(a.startsWith('-')&&a.length>1){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a.startsWith('--'))return badOpt(io,'diff',a,2);
+if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='u')unified=true;
 else if(c==='q')brief=true;
 else if(c==='i')ignoreCase=true;
 else if(c==='w'||c==='b')ignoreSpace=true;
+else return badOpt(io,'diff','-'+c,2);
 }
 }else files.push(a);
 }
@@ -5545,15 +5719,18 @@ return 0;
 async xargs(args,state,io){
 let maxArgs=Infinity,replaceStr=null,nullDelim=false,delim=null;
 let i=0;
-while(i<args.length&&args[i].startsWith('-')){
+while(i<args.length&&args[i].startsWith('-')&&args[i].length>1){
 const a=args[i++];
+if(a==='--')break;
 if(a==='-n')maxArgs=Math.max(1,parseInt(args[i++]||'1',10));
 else if(a.startsWith('-n'))maxArgs=Math.max(1,parseInt(a.slice(2),10));
 else if(a==='-I'){replaceStr=args[i++]||'{}';maxArgs=1;}
 else if(a.startsWith('-I')){replaceStr=a.slice(2);maxArgs=1;}
 else if(a==='-0')nullDelim=true;
 else if(a==='-d')delim=args[i++]||'\n';
-else if(a==='-r'){}
+else if(a.startsWith('-d'))delim=a.slice(2);
+else if(a==='-r'||a==='--no-run-if-empty'){}
+else return badOpt(io,'xargs',a);
 }
 const cmdParts=i<args.length?args.slice(i):['echo'];
 const raw=utf8Decode(io.stdin);
@@ -5631,6 +5808,7 @@ return 0;
 }
 
 // ==== src/commands/data.js ====
+const MAX_JQ_RANGE=100000;
 const SHA256_K=new Uint32Array([
 0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -5691,9 +5869,33 @@ if(/\s/.test(c)){i++;continue;}
 if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue;}
 if(c==='"'){
 let j=i+1,s='';
+let parts=null;
 while(j<n&&src[j]!=='"'){
 if(src[j]==='\\'&&j+1<n){
 const nx=src[++j];
+if(nx==='('){
+if(!parts)parts=[];
+if(s){parts.push({lit:s});s='';}
+j++;
+let depth=1,exprStart=j;
+while(j<n&&depth>0){
+const ec=src[j];
+if(ec==='"'){
+j++;
+while(j<n&&src[j]!=='"'){
+if(src[j]==='\\'&&j+1<n)j+=2;
+else j++;
+}
+if(j<n)j++;
+}else if(ec==='('){depth++;j++;}
+else if(ec===')'){depth--;if(depth>0)j++;}
+else j++;
+}
+if(depth!==0)throw new Error('jq: unterminated \\(...) string interpolation');
+parts.push({expr:src.slice(exprStart,j)});
+j++;
+continue;
+}
 if(nx==='n')s+='\n';
 else if(nx==='r')s+='\r';
 else if(nx==='t')s+='\t';
@@ -5705,7 +5907,12 @@ j++;
 }else s+=src[j++];
 }
 if(j>=n)throw new Error('jq: unterminated string');
+if(parts){
+if(s)parts.push({lit:s});
+toks.push({t:'istr',parts});
+}else{
 toks.push({t:'str',v:s});
+}
 i=j+1;
 continue;
 }
@@ -5730,6 +5937,14 @@ toks.push({t:'op',v:c});
 i++;
 continue;
 }
+if(c==='@'){
+let j=i+1;
+while(j<n&&/[A-Za-z0-9_]/.test(src[j]))j++;
+if(j===i+1)throw new Error("jq: expected format name after '@'");
+toks.push({t:'fmt',v:src.slice(i+1,j)});
+i=j;
+continue;
+}
 if(c==='$'){
 let j=i+1;
 while(j<n&&/[A-Za-z0-9_]/.test(src[j]))j++;
@@ -5744,7 +5959,7 @@ toks.push({t:'id',v:src.slice(i,j)});
 i=j;
 continue;
 }
-throw new Error(`jq: unexpected character '${c}'`);
+throw new Error(`jq: unexpected character '${c}' (run 'jq --help' or use 'js -e')`);
 }
 toks.push({t:'eof',v:''});
 return toks;
@@ -5758,9 +5973,16 @@ const eatOp=(v)=>pk().t==='op'&&pk().v===v?(pos++,true):false;
 const eatId=(v)=>pk().t==='id'&&pk().v===v?(pos++,true):false;
 function parsePipe(){
 let left=parseComma();
-while(eatOp('|')){
-const right=parseComma();
-left={k:'pipe',a:left,b:right};
+if(eatId('as')){
+if(pk().t!=='var'||!pk().v)throw new Error("jq: expected $var after 'as'");
+const varName=next().v;
+if(!eatOp('|'))throw new Error(`jq: expected '|' after 'as $${varName}'`);
+const body=parsePipe();
+return{k:'as',expr:left,name:varName,body};
+}
+if(eatOp('|')){
+const right=parsePipe();
+return{k:'pipe',a:left,b:right};
 }
 return left;
 }
@@ -5843,7 +6065,7 @@ const opt=eatOp('?');
 node=isSlice?{k:'slice',base:node,start,end,opt}:{k:'index',base:node,idx:start,opt};
 }
 }else if(eatOp('?')){
-node={k:'try',a:node};
+node={k:'try',a:node,handler:null};
 }else{
 break;
 }
@@ -5880,6 +6102,10 @@ if(pk().t==='id'&&(pk(1).v===','||pk(1).v==='}')){
 const name=next().v;
 keyNode={k:'lit',v:name};
 valNode={k:'field',base:{k:'id'},key:name,opt:false};
+}else if(pk().t==='var'&&(pk(1).v===','||pk(1).v==='}')){
+const name=next().v;
+keyNode={k:'lit',v:name};
+valNode={k:'var',name};
 }else if(eatOp('(')){
 keyNode=parsePipe();
 if(!eatOp(')'))throw new Error("jq: expected ')' in object key");
@@ -5902,12 +6128,25 @@ break;
 return{k:'obj',entries};
 }
 if(t.t==='str'||t.t==='num'){next();return{k:'lit',v:t.v};}
+if(t.t==='istr'){
+next();
+return{
+k:'istr',
+parts:t.parts.map(p=>(p.expr!==undefined?{expr:jqParse(p.expr)}:{lit:p.lit})),
+};
+}
+if(t.t==='fmt'){next();return{k:'fmt',name:t.v};}
 if(t.t==='var'){next();return{k:'var',name:t.v};}
 if(t.t==='id'){
 const name=next().v;
 if(name==='true')return{k:'lit',v:true};
 if(name==='false')return{k:'lit',v:false};
 if(name==='null')return{k:'lit',v:null};
+if(name==='try'){
+const inner=parseAlt();
+const handler=eatId('catch')?parseAlt():null;
+return{k:'try',a:inner,handler};
+}
 if(name==='if'){
 const branches=[];
 const cond=parsePipe();
@@ -5937,10 +6176,12 @@ break;
 }
 return{k:'call',name,args:fnArgs};
 }
-throw new Error(`jq: unexpected token '${t.v||t.t}'`);
+throw new Error(`jq: unexpected token '${t.v||t.t}' (run 'jq --help' or use 'js -e')`);
 }
 const ast=parsePipe();
-if(pk().t!=='eof')throw new Error(`jq: unexpected trailing token '${pk().v}'`);
+if(pk().t!=='eof'){
+throw new Error(`jq: unexpected trailing token '${pk().v}' (run 'jq --help' or use 'js -e')`);
+}
 return ast;
 }
 function jqTruthy(v){return v!==false&&v!==null&&v!==undefined;}
@@ -5986,6 +6227,95 @@ return Object.keys(b).every(k=>Object.prototype.hasOwnProperty.call(a,k)&&jqCont
 }
 return jqDeepEqual(a,b);
 }
+function jqClone(v){
+if(v===null||typeof v!=='object')return v;
+if(Array.isArray(v))return v.map(jqClone);
+const o={};
+for(const k of Object.keys(v)){
+Object.defineProperty(o,k,{value:jqClone(v[k]),writable:true,enumerable:true,configurable:true});
+}
+return o;
+}
+function jqSortKeys(v){
+if(v===null||typeof v!=='object')return v;
+if(Array.isArray(v))return v.map(jqSortKeys);
+const o={};
+for(const k of Object.keys(v).sort()){
+Object.defineProperty(o,k,{value:jqSortKeys(v[k]),writable:true,enumerable:true,configurable:true});
+}
+return o;
+}
+function jqFormatValue(name,v){
+const asStr=(x)=>(typeof x==='string'?x:JSON.stringify(x));
+switch(name){
+case'text':return asStr(v);
+case'json':return JSON.stringify(v);
+case'uri':return encodeURIComponent(asStr(v));
+case'base64':return toBase64(utf8Encode(asStr(v)));
+case'base64d':return utf8Decode(fromBase64(String(v)));
+case'csv':{
+if(!Array.isArray(v))throw new Error(`jq: @csv requires an array, got ${jqType(v)}`);
+return v.map(x=>{
+if(x===null||x===undefined)return'';
+if(typeof x==='number'||typeof x==='boolean')return String(x);
+return'"'+String(x).replace(/"/g,'""')+'"';
+}).join(',');
+}
+case'tsv':{
+if(!Array.isArray(v))throw new Error(`jq: @tsv requires an array, got ${jqType(v)}`);
+return v.map(x=>{
+if(x===null||x===undefined)return'';
+return String(x).replace(/\\/g,'\\\\').replace(/\t/g,'\\t').replace(/\n/g,'\\n').replace(/\r/g,'\\r');
+}).join('\t');
+}
+default:throw new Error(`jq: unsupported format '@${name}' (run 'jq --help')`);
+}
+}
+function jqExtractPath(node,input,vars){
+if(node.k==='id')return[[]];
+if(node.k==='comma'){
+const out=[];
+for(const it of node.items)out.push(...jqExtractPath(it,input,vars));
+return out;
+}
+if(node.k==='field'){
+return jqExtractPath(node.base,input,vars).map(p=>[...p,node.key]);
+}
+if(node.k==='index'){
+const bases=jqExtractPath(node.base,input,vars);
+const idxs=jqEval(node.idx,input,vars);
+const out=[];
+for(const b of bases)for(const idx of idxs)out.push([...b,idx]);
+return out;
+}
+throw new Error("jq: del() supports field/index paths like del(.a.b) or del(.[0]) (run 'jq --help')");
+}
+function jqDeletePaths(root,paths){
+const copy=jqClone(root);
+const sorted=paths.slice().sort((a,b)=>{
+const la=a[a.length-1],lb=b[b.length-1];
+if(typeof la==='number'&&typeof lb==='number')return lb-la;
+return 0;
+});
+for(const segs of sorted){
+if(!segs.length)return null;
+let cur=copy;
+for(let i=0;i<segs.length-1;i++){
+if(cur===null||typeof cur!=='object'){cur=null;break;}
+const seg=segs[i];
+cur=Array.isArray(cur)?cur[seg<0?cur.length+seg:seg]:(Object.prototype.hasOwnProperty.call(cur,seg)?cur[seg]:null);
+}
+if(cur===null||typeof cur!=='object')continue;
+const leaf=segs[segs.length-1];
+if(Array.isArray(cur)&&typeof leaf==='number'){
+const idx=leaf<0?cur.length+leaf:leaf;
+if(idx>=0&&idx<cur.length)cur.splice(idx,1);
+}else if(!Array.isArray(cur)&&Object.prototype.hasOwnProperty.call(cur,leaf)){
+delete cur[leaf];
+}
+}
+return copy;
+}
 function jqEval(node,input,vars){
 switch(node.k){
 case'id':return[input];
@@ -5993,6 +6323,34 @@ case'lit':return[node.v];
 case'var':
 if(!Object.prototype.hasOwnProperty.call(vars,node.name))throw new Error(`jq: $${node.name} is not defined`);
 return[vars[node.name]];
+case'as':{
+const out=[];
+for(const bound of jqEval(node.expr,input,vars)){
+const nextVars=Object.assign(Object.create(null),vars);
+nextVars[node.name]=bound;
+for(const r of jqEval(node.body,input,nextVars))out.push(r);
+}
+return out;
+}
+case'istr':{
+let acc=[''];
+for(const part of node.parts){
+if(part.lit!==undefined){
+acc=acc.map(s=>s+part.lit);
+}else{
+const vals=jqEval(part.expr,input,vars);
+const next=[];
+for(const s of acc){
+for(const v of vals){
+next.push(s+(typeof v==='string'?v:JSON.stringify(v)));
+}
+}
+acc=next;
+}
+}
+return acc;
+}
+case'fmt':return[jqFormatValue(node.name,input)];
 case'pipe':{
 const out=[];
 for(const mid of jqEval(node.a,input,vars)){
@@ -6006,7 +6364,15 @@ for(const it of node.items)for(const r of jqEval(it,input,vars))out.push(r);
 return out;
 }
 case'try':{
-try{return jqEval(node.a,input,vars);}catch{return[];}
+try{
+return jqEval(node.a,input,vars);
+}catch(e){
+if(node.handler){
+const msg=e&&e.message?e.message.replace(/^jq:\s*/,''):String(e);
+return jqEval(node.handler,msg,vars);
+}
+return[];
+}
 }
 case'alt':{
 const left=jqEval(node.a,input,vars).filter(jqTruthy);
@@ -6232,19 +6598,81 @@ return[acc];
 }
 case'min':return[Array.isArray(input)&&input.length?input.slice().sort(jqCompare)[0]:null];
 case'max':return[Array.isArray(input)&&input.length?input.slice().sort(jqCompare)[input.length-1]:null];
+case'min_by':return[Array.isArray(input)&&input.length?input.slice().sort((x,y)=>jqCompare(jqEval(a0,x,vars)[0],jqEval(a0,y,vars)[0]))[0]:null];
+case'max_by':{
+if(!Array.isArray(input)||!input.length)return[null];
+const s=input.slice().sort((x,y)=>jqCompare(jqEval(a0,x,vars)[0],jqEval(a0,y,vars)[0]));
+return[s[s.length-1]];
+}
+case'any':{
+if(!Array.isArray(input))throw new Error('jq: any requires an array');
+return[a0?input.some(el=>jqTruthy(jqEval(a0,el,vars)[0])):input.some(jqTruthy)];
+}
+case'all':{
+if(!Array.isArray(input))throw new Error('jq: all requires an array');
+return[a0?input.every(el=>jqTruthy(jqEval(a0,el,vars)[0])):input.every(jqTruthy)];
+}
+case'range':{
+let start=0,end=0,step=1;
+if(node.args.length===1){
+end=Number(jqEval(a0,input,vars)[0]);
+}else if(node.args.length===2){
+start=Number(jqEval(a0,input,vars)[0]);
+end=Number(jqEval(node.args[1],input,vars)[0]);
+}else if(node.args.length>=3){
+start=Number(jqEval(a0,input,vars)[0]);
+end=Number(jqEval(node.args[1],input,vars)[0]);
+step=Number(jqEval(node.args[2],input,vars)[0]);
+}
+if(!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(step)||step===0)return[];
+const out=[];
+for(let v=start;(step>0?v<end:v>end);v+=step){
+if(out.length>=MAX_JQ_RANGE)throw new Error(`jq: range() exceeded ${MAX_JQ_RANGE} element safety limit`);
+out.push(v);
+}
+return out;
+}
+case'del':{
+if(!a0)throw new Error('jq: del() requires a path expression');
+const paths=jqExtractPath(a0,input,vars);
+return[jqDeletePaths(input,paths)];
+}
+case'sub':
+case'gsub':{
+const pat=String(jqEval(a0,input,vars)[0]);
+const rep=String(jqEval(node.args[1],input,vars)[0]);
+const flg=(node.args[2]?String(jqEval(node.args[2],input,vars)[0]):'')+(nm==='gsub'?'g':'');
+let re;
+try{re=new RegExp(pat,Array.from(new Set(flg)).join(''));}
+catch(e){throw new Error(`jq: invalid regex '${pat}': ${e.message}`);}
+return[String(input).replace(re,rep)];
+}
+case'tojson':return[JSON.stringify(input)];
+case'fromjson':{
+try{return[JSON.parse(String(input))];}
+catch(e){throw new Error(`jq: fromjson parse error: ${e.message}`);}
+}
+case'error':{
+const msg=a0?jqEval(a0,input,vars)[0]:input;
+throw new Error(`jq: ${typeof msg==='string'?msg:JSON.stringify(msg)}`);
+}
 case'to_entries':
 if(!input||typeof input!=='object')throw new Error('jq: to_entries requires object');
 return[Object.keys(input).map(k=>({key:k,value:input[k]}))];
 case'from_entries':{
 const o={};
-for(const it of input)o[it.key??it.name??it.k]=it.value??it.v;
+for(const it of input){
+Object.defineProperty(o,String(it.key??it.name??it.k),{value:it.value??it.v,writable:true,enumerable:true,configurable:true});
+}
 return[o];
 }
 case'with_entries':{
 const entries=Object.keys(input).map(k=>({key:k,value:input[k]}));
 const o={};
 for(const e of entries){
-for(const r of jqEval(a0,e,vars))o[r.key??r.name]=r.value;
+for(const r of jqEval(a0,e,vars)){
+Object.defineProperty(o,String(r.key??r.name),{value:r.value,writable:true,enumerable:true,configurable:true});
+}
 }
 return[o];
 }
@@ -6259,7 +6687,7 @@ case'ascii_upcase':return[String(input).toUpperCase()];
 case'floor':return[Math.floor(Number(input))];
 case'ceil':return[Math.ceil(Number(input))];
 case'round':return[Math.round(Number(input))];
-default:throw new Error(`jq: unknown function '${nm}'`);
+default:throw new Error(`jq: unknown function '${nm}' (run 'jq --help' or use 'js -e')`);
 }
 }
 default:throw new Error(`jq: unsupported node ${node.k}`);
@@ -6283,29 +6711,43 @@ return items;
 function createDataCommands(){
 return{
 async jq(args,state,io){
-let raw=false,compact=false,exitStatus=false,slurp=false,nullInput=false;
+let raw=false,compact=false,exitStatus=false,slurp=false,nullInput=false,sortKeys=false;
 const vars=Object.create(null);
 const rest=[];
+let endOpts=false;
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-r'||a==='--raw-output')raw=true;
-else if(a==='-c'||a==='--compact-output')compact=true;
-else if(a==='-e'||a==='--exit-status')exitStatus=true;
-else if(a==='-s'||a==='--slurp')slurp=true;
-else if(a==='-n'||a==='--null-input')nullInput=true;
-else if(a==='--arg'){vars[args[++i]]=args[++i]??'';}
-else if(a==='--argjson'){
-const k=args[++i],v=args[++i]??'null';
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&(a==='-r'||a==='--raw-output'))raw=true;
+else if(!endOpts&&(a==='-c'||a==='--compact-output'))compact=true;
+else if(!endOpts&&(a==='-e'||a==='--exit-status'))exitStatus=true;
+else if(!endOpts&&(a==='-s'||a==='--slurp'))slurp=true;
+else if(!endOpts&&(a==='-n'||a==='--null-input'))nullInput=true;
+else if(!endOpts&&(a==='-S'||a==='--sort-keys'))sortKeys=true;
+else if(!endOpts&&(a==='-M'||a==='--monochrome-output')){}
+else if(!endOpts&&a==='--arg'){
+if(i+2>=args.length){io.stderr.writeText("jq: --arg requires NAME and VALUE (run 'jq --help')\n");return 2;}
+vars[args[++i]]=args[++i];
+}else if(!endOpts&&a==='--argjson'){
+if(i+2>=args.length){io.stderr.writeText("jq: --argjson requires NAME and JSON (run 'jq --help')\n");return 2;}
+const k=args[++i],v=args[++i];
 try{vars[k]=JSON.parse(v);}catch(e){io.stderr.writeText(`jq: invalid --argjson: ${e.message}\n`);return 2;}
-}else if(a.startsWith('-')&&a.length>1&&!a.startsWith('--')){
+}else if(!endOpts&&a.startsWith('--'))return badOpt(io,'jq',a,2,true);
+else if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const ch of a.slice(1)){
 if(ch==='r')raw=true;
 else if(ch==='c')compact=true;
 else if(ch==='e')exitStatus=true;
 else if(ch==='s')slurp=true;
 else if(ch==='n')nullInput=true;
+else if(ch==='S')sortKeys=true;
+else if(ch==='M'){}
+else return badOpt(io,'jq','-'+ch,2,true);
 }
-}else rest.push(a);
+}else{
+rest.push(a);
+if(rest.length===1)endOpts=true;
+}
 }
 const filterStr=rest.length?rest[0]:'.';
 const files=rest.slice(1);
@@ -6343,7 +6785,8 @@ try{
 for(const inp of inputs){
 await state.guard.tick();
 const results=jqEval(ast,inp,vars);
-for(const v of results){
+for(const rawV of results){
+const v=sortKeys?jqSortKeys(rawV):rawV;
 lastVal=v;
 if(raw&&typeof v==='string')io.stdout.writeText(v+'\n');
 else io.stdout.writeText((compact?JSON.stringify(v):JSON.stringify(v,null,2))+'\n');
@@ -6359,12 +6802,16 @@ return 0;
 async base64(args,state,io){
 let decode=false,wrap=76;
 const files=[];
+let endOpts=false;
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-d'||a==='--decode'||a==='-D')decode=true;
-else if(a==='-w'||a==='--wrap')wrap=parseInt(args[++i]||'76',10);
-else if(a.startsWith('-w'))wrap=parseInt(a.slice(2),10);
-else if(!a.startsWith('-'))files.push(a);
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&(a==='-d'||a==='--decode'||a==='-D'))decode=true;
+else if(!endOpts&&(a==='-i'||a==='--ignore-garbage')){}
+else if(!endOpts&&(a==='-w'||a==='--wrap'))wrap=parseInt(args[++i]||'76',10);
+else if(!endOpts&&a.startsWith('-w'))wrap=parseInt(a.slice(2),10);
+else if(!endOpts&&a.startsWith('-')&&a.length>1)return badOpt(io,'base64',a);
+else files.push(a);
 }
 const f=files[0]||'-';
 let data;
@@ -6378,8 +6825,8 @@ if(decode){
 const cleaned=utf8Decode(data).replace(/\s+/g,'');
 try{
 io.stdout.write(fromBase64(cleaned));
-}catch(e){
-io.stderr.writeText(`base64: invalid input\n`);
+}catch{
+io.stderr.writeText('base64: invalid input\n');
 return 1;
 }
 }else{
@@ -6395,7 +6842,13 @@ io.stdout.writeText(b64+(b64.length?'\n':''));
 return 0;
 },
 async sha256sum(args,state,io){
-const files=args.filter(a=>!a.startsWith('-')||a==='-');
+const files=[];
+let endOpts=false;
+for(const a of args){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&a.startsWith('-')&&a.length>1)return badOpt(io,'sha256sum',a);
+files.push(a);
+}
 if(!files.length)files.push('-');
 let code=0;
 for(const f of files){
@@ -6444,15 +6897,17 @@ let outFile=null,remoteName=false,silent=false,showError=false;
 let failHttp=false,includeHeaders=false,headOnly=false,dumpHeader=null;
 let writeOut=null,getQuery=false,timeoutMs=30000;
 let url=null;
+let endOpts=false;
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-X'||a==='--request')method=(args[++i]||'GET').toUpperCase();
-else if(a==='-H'||a==='--header'){
+if(!endOpts&&a==='--'){endOpts=true;continue;}
+if(!endOpts&&(a==='-X'||a==='--request'))method=(args[++i]||'GET').toUpperCase();
+else if(!endOpts&&(a==='-H'||a==='--header')){
 const h=args[++i]||'';
 if(/[\r\n\0]/.test(h)){io.stderr.writeText('curl: invalid characters in header\n');return 2;}
 const idx=h.indexOf(':');
 if(idx>0)headers[h.slice(0,idx).trim()]=h.slice(idx+1).trim();
-}else if(a==='-d'||a==='--data'||a==='--data-raw'||a==='--data-binary'||a==='--data-urlencode'){
+}else if(!endOpts&&(a==='-d'||a==='--data'||a==='--data-raw'||a==='--data-binary'||a==='--data-urlencode')){
 const val=args[++i]??'';
 if(a==='--data-urlencode'){
 const eq=val.indexOf('=');
@@ -6471,34 +6926,35 @@ return 26;
 }else{
 dataParts.push(val);
 }
-}else if(a==='-u'||a==='--user'){
+}else if(!endOpts&&(a==='-u'||a==='--user')){
 const creds=args[++i]||'';
 headers['Authorization']='Basic '+toBase64(utf8Encode(creds));
-}else if(a==='-A'||a==='--user-agent'){
+}else if(!endOpts&&(a==='-A'||a==='--user-agent')){
 headers['User-Agent']=args[++i]||'';
-}else if(a==='-o'||a==='--output'){
+}else if(!endOpts&&(a==='-o'||a==='--output')){
 outFile=args[++i]||'';
-}else if(a==='-O'||a==='--remote-name'){
+}else if(!endOpts&&(a==='-O'||a==='--remote-name')){
 remoteName=true;
-}else if(a==='-D'||a==='--dump-header'){
+}else if(!endOpts&&(a==='-D'||a==='--dump-header')){
 dumpHeader=args[++i]||'';
-}else if(a==='-w'||a==='--write-out'){
+}else if(!endOpts&&(a==='-w'||a==='--write-out')){
 writeOut=args[++i]||'';
-}else if(a==='-m'||a==='--max-time'||a==='--connect-timeout'){
+}else if(!endOpts&&(a==='-m'||a==='--max-time'||a==='--connect-timeout')){
 const sec=parseFloat(args[++i]||'30');
 if(Number.isFinite(sec)&&sec>0)timeoutMs=Math.round(sec*1000);
-}else if(a==='-L'||a==='--location'||a==='-k'||a==='--insecure'||a==='--compressed'){
-}else if(a==='-G'||a==='--get'){
+}else if(!endOpts&&(a==='-L'||a==='--location'||a==='-k'||a==='--insecure'||a==='--compressed')){
+}else if(!endOpts&&(a==='-G'||a==='--get')){
 getQuery=true;
-}else if(a==='-I'||a==='--head'){
+}else if(!endOpts&&(a==='-I'||a==='--head')){
 headOnly=true;
 method='HEAD';
 includeHeaders=true;
-}else if(a==='--silent')silent=true;
-else if(a==='--show-error')showError=true;
-else if(a==='--fail')failHttp=true;
-else if(a==='--include')includeHeaders=true;
-else if(a.startsWith('-')&&a.length>1&&!a.startsWith('--')){
+}else if(!endOpts&&a==='--silent')silent=true;
+else if(!endOpts&&a==='--show-error')showError=true;
+else if(!endOpts&&a==='--fail')failHttp=true;
+else if(!endOpts&&a==='--include')includeHeaders=true;
+else if(!endOpts&&a.startsWith('--'))return badOpt(io,'curl',a,2);
+else if(!endOpts&&a.startsWith('-')&&a.length>1){
 for(const c of a.slice(1)){
 if(c==='s')silent=true;
 else if(c==='S')showError=true;
@@ -6508,6 +6964,7 @@ else if(c==='I'){headOnly=true;method='HEAD';includeHeaders=true;}
 else if(c==='L'||c==='k'){}
 else if(c==='O')remoteName=true;
 else if(c==='G')getQuery=true;
+else return badOpt(io,'curl','-'+c,2);
 }
 }else if(!url){
 url=a;
@@ -6653,7 +7110,11 @@ let file=null;
 let scriptArgs=[];
 for(let i=0;i<args.length;i++){
 const a=args[i];
-if(a==='-e'||a==='--eval'){
+if(a==='--'){
+file=args[i+1]??null;
+scriptArgs=args.slice(i+2);
+break;
+}else if(a==='-e'||a==='--eval'){
 evalCode=args[++i]??'';
 scriptArgs=args.slice(i+1);
 break;
@@ -6663,12 +7124,14 @@ evalCode=args[++i]??'';
 scriptArgs=args.slice(i+1);
 break;
 }else if(a==='-v'||a==='--version'){
-io.stdout.writeText('LiteShell-JS 1.2.0 (JSCore)\n');
+io.stdout.writeText('LiteShell-JS 1.2.1 (JSCore)\n');
 return 0;
 }else if(!a.startsWith('-')||a==='-'){
 file=a;
 scriptArgs=args.slice(i+1);
 break;
+}else{
+return badOpt(io,'js',a);
 }
 }
 let source=evalCode;
@@ -7811,7 +8274,7 @@ return{[field]:toBase64(bytes),base64:true};
 class LiteShellProvider extends ComputerProvider{
 static id=SSH_EXT?SSH_EXT.id:'io.github.kosette.liteshell';
 static name=SSH_EXT?SSH_EXT.name:'LiteShell (Lightweight JS)';
-static version='1.2.0';
+static version='1.2.1';
 static api=1;
 static minAppVersion='1.17';
 static description=SSH_EXT
@@ -7823,7 +8286,7 @@ static mirrors=false;
 static system={
 platform:'other',
 os:'LiteShell',
-version:'1.2.0',
+version:'1.2.1',
 arch:'js',
 shell:'/bin/sh',
 home:'/root',
@@ -7833,6 +8296,7 @@ notes:
 'mkdir, cp, mv, rm, rmdir, stat, touch, tee, dirname, basename, realpath, mktemp, du, df, base64, sha256sum, '+
 'date, env, printenv, echo, printf, seq, xargs, nl, rev, paste, yes, sleep, curl, and `js` / `node -e` '+
 '(native JSCore scripting with stdin/fs/fetch instead of python3). '+
+'Run `help <cmd>` or `<cmd> --help` for supported flags/syntax; use `js -e` if an advanced jq/awk/sed feature is unavailable. '+
 'Phone apple-*/minis-* commands are directly on PATH. Only /var/minis persists on disk; /tmp and /root are in-memory.'+
 (SSH_EXT?SSH_EXT.notesSuffix:''),
 };

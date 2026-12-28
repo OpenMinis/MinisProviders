@@ -1,6 +1,6 @@
 # LiteShell SSH (Lightweight JS)
 
-**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell-ssh` · **Version:** `1.2.0` · **Maintained at:** https://github.com/Kosette/liteshell-provider
+**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell-ssh` · **Version:** `1.2.1` · **Maintained at:** https://github.com/Kosette/liteshell-provider
 
 Everything in [`liteshell`](../liteshell) (pure-JSCore POSIX-subset shell, 45+ coreutils, `/var/minis` WebDAV, `apple-*`/`minis-*` phone commands, `curl`, `js`/`node`), **plus** lazy SSH execution (`ssh`), bidirectional file transfer (`scp`), an interactive SSH terminal (`terminal()`), single-RTT remote search pushdown (`find` / `rg` / `grep -r`), and a hardened `/remote/*` filesystem mount — reusing an SSH computer you already saved in **Settings → Computers** (the provider never sees passwords or private keys).
 

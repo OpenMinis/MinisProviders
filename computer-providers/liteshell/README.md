@@ -1,13 +1,13 @@
 # LiteShell (Lightweight JS)
 
-**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell` · **Version:** `1.2.0` · **Maintained at:** https://github.com/Kosette/liteshell-provider
+**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell` · **Version:** `1.2.1` · **Maintained at:** https://github.com/Kosette/liteshell-provider
 
 An ultra-lightweight, power-efficient POSIX-subset shell running natively inside Minis's embedded JavaScriptCore (JSCore) runtime — with **zero Linux VM, zero WebView, zero external downloads, and zero SSH permissions**. Ideal for fast local text/data processing, file operations on `/var/minis`, HTTP requests via `curl`, and native `apple-*` / `minis-*` phone command pipelines with minimal battery drain.
 
 ## Included Capabilities
 
 - **POSIX-subset shell engine**: quoting (`'..."`, `$'...'`, `\`), parameter expansion (`${VAR:-def}`, `${#VAR}`, `#`, `%`, `/`), pure-JS `$((...))` arithmetic, pipelines `|`, `&&` / `||`, redirections & heredocs, globs, `if` / `for` / `while` / `case`, functions (`local`, `return`), and `.sh` / `.js` scripts.
-- **45+ built-in commands**: `cat`, `ls`, `find`, `rg`, `grep`, `sed`, `awk`, `jq`, `head`, `tail`, `wc`, `sort`, `uniq`, `cut`, `tr`, `diff`, `mkdir`, `cp`, `mv`, `rm`, `rmdir`, `stat`, `touch`, `tee`, `dirname`, `basename`, `realpath`, `mktemp`, `du`, `df`, `base64`, `sha256sum`, `date`, `env`, `printenv`, `echo`, `printf`, `seq`, `xargs`, `nl`, `rev`, `paste`, `yes`, `sleep`, `curl`, and `js` / `node` (native JSCore scripting with `stdin`, async `fs`, and `fetch`).
+- **45+ built-in commands**: `cat`, `ls`, `find`, `rg`, `grep`, `sed`, `awk`, `jq` (with `as $var`, `"\(.expr)"`, `try/catch`, `@csv/@tsv/@uri/@base64/@json`, `del`, `range`, `sub/gsub`, `-S`), `head`, `tail`, `wc`, `sort`, `uniq`, `cut`, `tr`, `diff`, `mkdir`, `cp`, `mv`, `rm`, `rmdir`, `stat`, `touch`, `tee`, `dirname`, `basename`, `realpath`, `mktemp`, `du`, `df`, `base64`, `sha256sum`, `date`, `env`, `printenv`, `echo`, `printf`, `seq`, `xargs`, `nl`, `rev`, `paste`, `yes`, `sleep`, `curl`, and `js` / `node` (native JSCore scripting with `stdin`, async `fs`, and `fetch`). Every command supports `help <cmd>` / `<cmd> --help` and actionable error hints on unsupported flags.
 - **Native phone integration**: `/var/minis` mounted via WebDAV over `host.phone.connect()` with strict `readOnly` enforcement; `apple-*` / `minis-*` phone commands callable directly on `PATH` and inside shell pipelines.
 
 ## Settings (`fields`)
