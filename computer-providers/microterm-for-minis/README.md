@@ -17,6 +17,12 @@ Run Alpine Linux (arm64) locally in [Minis](https://github.com/OpenMinis/OpenMin
 
 Use Wi-Fi for setup. The first start fetches about 14 MB from this repo, then the Alpine minirootfs and packages from [Alpine Linux](https://alpinelinux.org/) or your configured mirror. Only use sources you trust: a checksum in a downloaded manifest detects corruption, not a malicious publisher.
 
+## 1.0.3 — JIT reuse for repeated commands
+
+The s16 engine keeps hot-code counters across decode-cache evictions and can reuse compiled regions when the same code returns at the same guest address on different physical pages. WebKit without `URLPattern` uses smaller compilation units to limit compilation pauses. The engine budgets up to 16,384 compiled slots across cores only on this older WebKit path. Other hosts keep the 1.0.2 slot limits.
+
+This targets repeated work, not a guaranteed speedup. Cold starts and some multicore workloads can take longer. The four-core default, guest address randomization, permissions, Alpine system and persistent disk format are unchanged. No precompiled guest code library is bundled. Finish running jobs before updating: existing in-memory snapshots will not resume on the new engine.
+
 ## Requirements
 
 - **iOS 18.2 or later.** Older systems lack a WebAssembly feature the emulator is made of; the provider says so before it downloads anything.
@@ -54,4 +60,4 @@ This provider can run commands, access authorized chat files and invoke phone co
 
 ## Attribution and source
 
-See [third-party notices and pinned upstream revisions](licenses/NOTICE.md), [source archives and build settings](sources/README.md) and the [Apache 2.0 license](LICENSE). Third-party components retain their respective licenses. Source for the provider, guest agent, image recipe, tests and the patches to the pinned upstream projects is in `src/`, `patches/`, `tests/` and `scripts/`. See [BUILDING.md](BUILDING.md). The release still contains prebuilt emulator and boot artifacts; a fresh build is needed for their changes.
+See [third-party notices and pinned upstream revisions](https://github.com/xwl2256-commits/microterm-for-minis/blob/main/licenses/NOTICE.md), [source archives and build settings](https://github.com/xwl2256-commits/microterm-for-minis/blob/main/sources/README.md) and the [Apache 2.0 license](https://github.com/xwl2256-commits/microterm-for-minis/blob/main/LICENSE). Third-party components retain their respective licenses. Source for the provider, guest agent, image recipe, tests and the patches to the pinned upstream projects is in `src/`, `patches/`, `tests/` and `scripts/`. See [BUILDING.md](https://github.com/xwl2256-commits/microterm-for-minis/blob/main/BUILDING.md). The release still contains prebuilt emulator and boot artifacts; a fresh build is needed for their changes.
