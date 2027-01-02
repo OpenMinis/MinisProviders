@@ -1,6 +1,6 @@
 # LiteShell SSH (Lightweight JS)
 
-**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell-ssh` · **Version:** `1.3.4` · **Maintained at:** https://github.com/Kosette/liteshell-provider
+**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell-ssh` · **Version:** `1.3.5` · **Maintained at:** https://github.com/Kosette/liteshell-provider
 
 Everything in [`liteshell`](../liteshell) (pure-JSCore POSIX-subset shell, 45+ coreutils, `/var/minis` WebDAV, `apple-*`/`minis-*` phone commands, `curl`, opt-in `js`/`node`), **plus** lazy SSH execution (`ssh`), bidirectional file transfer (`scp`), an interactive SSH terminal (`terminal()`), single-RTT remote search pushdown (`find` / `rg` / GNU `grep -r`), and a hardened `/remote/*` filesystem mount — reusing an SSH computer you already saved in **Settings → Computers** (the provider never sees passwords or private keys).
 
@@ -14,7 +14,7 @@ Everything in [`liteshell`](../liteshell) (pure-JSCore POSIX-subset shell, 45+ c
   - Atomic writes via same-directory `.liteshell.tmp.<uuid>` under `umask 077` with `trap` cleanup and permission preservation (`chmod --reference` / `stat`).
   - `cp -PR` uses a zero-`grep`, fail-closed `find -P` symlink guard before overwriting existing destination directories; `find /`, `rg /`, and `du /` skip `/remote` unless explicitly targeted.
   - Active remote process-group (`-$P`) + child cleanup on Stop or `req.timeout`.
-- **Single-RTT remote search**: `find /remote/...`, `rg /remote/...`, and verified GNU `grep -r /remote/...` execute in a single SSH call (`find -P`, `rg --no-follow` skipped for POSIX BRE `grep -r`, `grep -r -I`) with `8 MB` output capping, byte-safe UTF-8 line framing, `/remote/...` path rewriting, and automatic fallback to local VFS scanning for `-exec`, `--json`, or BusyBox/BSD `grep`.
+- **Single-RTT remote search**: `find /remote/...`, `rg /remote/...`, and verified GNU `grep -r /remote/...` execute in a single SSH call (`find -P`, `rg --no-follow` skipped for POSIX BRE `grep -r`, `grep -r -I`) with `8 MB` output capping, byte-safe UTF-8 line framing, `/remote/...` path rewriting, and automatic fallback to local VFS scanning for `-exec`, `--json`, `-o`/`()`, or BusyBox/BSD `grep`.
 - **Interactive SSH terminal**: Opens the remote host's login shell via `conn.shell({ cols, rows, signal })` (automatically disabled when `sshReadOnly` is enabled).
 
 ## Settings (`fields`)

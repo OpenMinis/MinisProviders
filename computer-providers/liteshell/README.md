@@ -1,6 +1,6 @@
 # LiteShell (Lightweight JS)
 
-**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell` · **Version:** `1.3.4` · **Maintained at:** https://github.com/Kosette/liteshell-provider
+**Type:** computer provider · **`static id`:** `io.github.kosette.liteshell` · **Version:** `1.3.5` · **Maintained at:** https://github.com/Kosette/liteshell-provider
 
 An ultra-lightweight, power-efficient POSIX-subset shell running natively inside Minis's embedded JavaScriptCore (JSCore) runtime — with **zero Linux VM, zero WebView, zero external downloads, and zero SSH permissions**. Ideal for fast local text/data processing, file operations on `/var/minis`, HTTP requests via `curl`, and native `apple-*` / `minis-*` phone command pipelines with minimal battery drain.
 
